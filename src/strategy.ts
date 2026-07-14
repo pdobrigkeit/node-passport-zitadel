@@ -37,6 +37,7 @@ export type ZitadelIntrospectionOptions = {
   discoveryEndpoint?: string;
   introspectionEndpoint?: string;
   issuer?: Issuer;
+  headers?: Record<string, string>;
 };
 
 export class ZitadelIntrospectionStrategy extends Strategy {
@@ -148,6 +149,7 @@ export class ZitadelIntrospectionStrategy extends Strategy {
       const payload = await getPayload(token);
 
       const response = await axios.post(this.introspectionEndpoint, new URLSearchParams(payload), {
+        headers: this.options.headers,
         auth:
           this.options.authorization.type === 'basic'
             ? {

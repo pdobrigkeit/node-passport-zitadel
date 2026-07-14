@@ -1,3 +1,4 @@
+import axios from 'axios';
 import { IntrospectionResponse } from 'openid-client';
 import passport from 'passport';
 import { ZitadelIntrospectionOptions, ZitadelIntrospectionStrategy } from '../src';
@@ -31,6 +32,36 @@ test('create strategy', () => {
   expect(strategy).toBeDefined();
   expect(strategy).toBeInstanceOf(ZitadelIntrospectionStrategy);
   expect(strategy.name).toBe('zitadel-introspection');
+});
+
+test('custom headers are passed to the introspection request', (done) => {
+  const postSpy = jest.spyOn(axios, 'post').mockResolvedValue({
+    data: { active: true, sub: '180665971512443137' },
+  });
+
+  const strategy = new ZitadelIntrospectionStrategy({
+    ...basic,
+    introspectionEndpoint: 'https://zitadel.internal/oauth/v2/introspect',
+    headers: { 'X-Zitadel-Public-Host': 'auth.example.com' },
+  });
+  const authenticate = passport.authenticate(strategy, (err, user: IntrospectionResponse) => {
+    try {
+      expect(err).toBeNull();
+      expect(user.active).toBe(true);
+      expect(postSpy).toHaveBeenCalledWith(
+        'https://zitadel.internal/oauth/v2/introspect',
+        expect.any(URLSearchParams),
+        expect.objectContaining({ headers: { 'X-Zitadel-Public-Host': 'auth.example.com' } }),
+      );
+      done();
+    } catch (e) {
+      done(e);
+    } finally {
+      postSpy.mockRestore();
+    }
+  });
+
+  authenticate({ headers: { authorization: 'bearer some-token' } }, {}, () => {});
 });
 
 test('fail without header object', (done) => {

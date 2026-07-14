@@ -134,3 +134,32 @@ app.listen(port, () => {
   console.log(`server started at http://localhost:${port}`);
 });
 ```
+
+#### Custom headers
+
+You can pass custom HTTP headers that are sent with the token
+introspection request. This is useful when the API reaches ZITADEL
+through an internal address (for example a Kubernetes service) and
+ZITADEL needs the `X-Zitadel-Public-Host` header to identify the
+domain the request belongs to:
+
+```typescript
+passport.use(
+  new ZitadelIntrospectionStrategy({
+    authority: 'http://zitadel.zitadel.svc.cluster.local:8080',
+    introspectionEndpoint: 'http://zitadel.zitadel.svc.cluster.local:8080/oauth/v2/introspect',
+    headers: {
+      'X-Zitadel-Public-Host': 'auth.example.com',
+    },
+    authorization: {
+      type: 'basic',
+      clientId: 'CLIENT ID',
+      clientSecret: 'CLIENT SECRET',
+    },
+  })
+);
+```
+
+Note: the headers are only applied to the introspection request. The
+OIDC discovery call does not receive them, so set `introspectionEndpoint`
+explicitly to skip discovery when ZITADEL is reached via an internal host.
