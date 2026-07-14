@@ -30,7 +30,8 @@
   },
   "homepage": "https://github.com/buehler/node-passport-zitadel#readme",
   "files": [
-    "dist/**/*"
+    "dist/**/*",
+    "src/**/*"
   ],
   "devDependencies": {
     "@babel/core": "7.29.7",
