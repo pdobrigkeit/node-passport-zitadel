@@ -121,7 +121,7 @@ export class ZitadelIntrospectionStrategy extends Strategy {
       // check if the last created time is older than 60 minutes, if so, create a new jwt.
       if (lastCreated < Date.now() - 60 * 60 * 1000) {
         const rsa = new NodeRSA(this.options.authorization.profile.key);
-        const key = await importPKCS8(rsa.exportKey('pkcs8-private-pem'), 'RSA256');
+        const key = await importPKCS8(rsa.exportKey('pkcs8-private-pem'), 'RS256');
 
         jwt = await new SignJWT({
           iss: this.clientId,
